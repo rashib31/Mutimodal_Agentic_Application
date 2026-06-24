@@ -104,7 +104,8 @@ Each tool = Python function + JSON schema + cost-weight metadata, auto-registere
 
 ### 4.4 API (`app/main.py`, `app/api/`)
 - `POST /api/chat` — multipart (text + `files[]` + optional `conversation_id`). Responds via
-  **SSE**: events `plan`, `extracted`, `trace`, `token` (streamed answer), `cost`, `done`.
+  **SSE**: events `extracted`, `plan`, `trace`, `final`, `clarification`, `cost`, `done`.
+  The final answer is emitted as a single `final` event (not token-by-token).
 - Conversation state in memory keyed by `conversation_id` so a follow-up answer continues
   the same run.
 - `GET /healthz`. Static UI served at `/`.
@@ -114,7 +115,7 @@ Single page, Tailwind (CDN), vanilla JS:
 - Chat thread; text input + multi-file upload (image/pdf/audio, multiple at once).
 - **Extracted-text panel** per artifact (with confidence).
 - **Plan & live tool-trace panel** — steps light up as they run (tool-visualization bonus).
-- Streaming tokens into the answer bubble; **estimated cost shown before execution**,
+- Answer delivered via a single `final` SSE event into the answer bubble; **estimated cost shown before execution**,
   actual cost after.
 
 ## 5. Robustness (15 pts)
@@ -167,7 +168,7 @@ with a mocked client.
 
 ## 9. Bonuses (all three)
 - **Cost estimator:** planner step-weights × model token prices → pre-execution estimate in UI.
-- **Streaming:** SSE token streaming of the final answer.
+- **Streaming:** SSE event streaming: plan, per-tool trace events, and the final result stream live to the chat UI over Server-Sent Events.
 - **Tool-call visualization:** live trace panel as an ordered, status-colored step list.
 
 ## 10. Out of Scope (YAGNI)
