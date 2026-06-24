@@ -5,6 +5,10 @@ from fastapi.staticfiles import StaticFiles
 
 app = FastAPI(title="Multimodal Agent")
 
+from app.api.chat import router as chat_router  # noqa: E402
+
+app.include_router(chat_router)
+
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
 
 
