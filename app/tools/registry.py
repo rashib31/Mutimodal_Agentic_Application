@@ -15,9 +15,17 @@ class ToolRegistry:
         return self._tools[name]
 
     def openai_schemas(self) -> list[dict]:
-        return [{"type": "function", "function": {
-            "name": t.name, "description": t.description, "parameters": t.parameters,
-        }} for t in self._tools.values()]
+        return [
+            {
+                "type": "function",
+                "function": {
+                    "name": t.name,
+                    "description": t.description,
+                    "parameters": t.parameters,
+                },
+            }
+            for t in self._tools.values()
+        ]
 
     def names(self) -> list[str]:
         return list(self._tools)
@@ -31,9 +39,17 @@ class ToolRegistry:
 
 def tool(reg: "ToolRegistry", *, name, description, parameters, cost_weight=0.0):
     def deco(fn):
-        reg.add(Tool(name=name, description=description, parameters=parameters,
-                     fn=fn, cost_weight=cost_weight))
+        reg.add(
+            Tool(
+                name=name,
+                description=description,
+                parameters=parameters,
+                fn=fn,
+                cost_weight=cost_weight,
+            )
+        )
         return fn
+
     return deco
 
 

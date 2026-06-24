@@ -1,12 +1,20 @@
-from app.tools.registry import ToolRegistry, tool, registry
+from app.tools.registry import ToolRegistry, tool
 from app.tools.base import ToolContext
 
 
 def test_register_and_run():
     reg = ToolRegistry()
 
-    @tool(reg, name="echo", description="echo text", parameters={
-        "type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]})
+    @tool(
+        reg,
+        name="echo",
+        description="echo text",
+        parameters={
+            "type": "object",
+            "properties": {"text": {"type": "string"}},
+            "required": ["text"],
+        },
+    )
     def echo(ctx, text):
         return {"echoed": text}
 

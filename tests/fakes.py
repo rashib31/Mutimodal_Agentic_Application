@@ -23,6 +23,6 @@ class FakeLLMClient:
 
 
 def result(text="", tool_calls=None, pt=10, ct=10) -> ChatResult:
-    return ChatResult(text=text,
-                      tool_calls=[ToolCall(**c) for c in (tool_calls or [])],
-                      usage=Usage(pt, ct))
+    return ChatResult(
+        text=text, tool_calls=[ToolCall(**c) for c in (tool_calls or [])], usage=Usage(pt, ct)
+    )

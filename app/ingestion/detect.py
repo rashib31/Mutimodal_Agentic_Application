@@ -1,10 +1,19 @@
 from __future__ import annotations
 
 _EXT = {
-    "png": "image", "jpg": "image", "jpeg": "image", "webp": "image", "gif": "image",
+    "png": "image",
+    "jpg": "image",
+    "jpeg": "image",
+    "webp": "image",
+    "gif": "image",
     "pdf": "pdf",
-    "mp3": "audio", "wav": "audio", "m4a": "audio", "ogg": "audio", "flac": "audio",
-    "txt": "text", "md": "text",
+    "mp3": "audio",
+    "wav": "audio",
+    "m4a": "audio",
+    "ogg": "audio",
+    "flac": "audio",
+    "txt": "text",
+    "md": "text",
 }
 
 _MIME = {"image": "image/", "pdf": "application/pdf", "audio": "audio/", "text": "text/"}

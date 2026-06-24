@@ -44,20 +44,33 @@ class LLMClient:
         resp = self._client.chat.completions.create(**kwargs)
         msg = resp.choices[0].message
         calls = []
-        for tc in (msg.tool_calls or []):
-            calls.append(ToolCall(id=tc.id, name=tc.function.name,
-                                  arguments=json.loads(tc.function.arguments or "{}")))
-        usage = Usage(resp.usage.prompt_tokens, resp.usage.completion_tokens) if resp.usage else Usage()
+        for tc in msg.tool_calls or []:
+            calls.append(
+                ToolCall(
+                    id=tc.id,
+                    name=tc.function.name,
+                    arguments=json.loads(tc.function.arguments or "{}"),
+                )
+            )
+        usage = (
+            Usage(resp.usage.prompt_tokens, resp.usage.completion_tokens) if resp.usage else Usage()
+        )
         return ChatResult(text=msg.content or "", tool_calls=calls, usage=usage)
 
     @retry(stop=stop_after_attempt(3), wait=wait_exponential(min=1, max=8), reraise=True)
     def vision(self, prompt: str, image_bytes: bytes, mime: str) -> ChatResult:
         import base64
+
         b64 = base64.b64encode(image_bytes).decode()
-        messages = [{"role": "user", "content": [
-            {"type": "text", "text": prompt},
-            {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
-        ]}]
+        messages = [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": prompt},
+                    {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
+                ],
+            }
+        ]
         return self.chat(messages)
 
     @retry(stop=stop_after_attempt(3), wait=wait_exponential(min=1, max=8), reraise=True)
@@ -65,5 +78,6 @@ class LLMClient:
         buf = io.BytesIO(audio_bytes)
         buf.name = filename
         resp = self._client.audio.transcriptions.create(
-            model=self._transcribe_model, file=buf, response_format="verbose_json")
+            model=self._transcribe_model, file=buf, response_format="verbose_json"
+        )
         return resp.text, float(getattr(resp, "duration", 0.0) or 0.0)
