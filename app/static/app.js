@@ -63,7 +63,8 @@ function handle(ev, getAnswer) {
     case "extracted": {
       const d = document.createElement("div");
       d.className = "border rounded p-1";
-      d.innerHTML = `<b>${ev.filename || ev.kind || "input"}</b> `
+      const filenameText = (ev.filename || ev.kind || "input").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      d.innerHTML = `<b>${filenameText}</b> `
         + `[${ev.status}${ev.confidence != null ? `, conf ${ev.confidence}` : ""}]<br>`
         + `<span>${(ev.preview || ev.error || "").replace(/</g, "&lt;")}</span>`;
       $("extracted").appendChild(d);

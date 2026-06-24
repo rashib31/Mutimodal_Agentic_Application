@@ -220,7 +220,9 @@ black --check .
 - **Why**: High accuracy, confidence scores built-in, smaller container
 
 ### 6. SSE Streaming + Trace for Explainability
-- All intermediate steps (plan, tool calls, results) streamed as SSE events
+- SSE event streaming: plan, per-tool trace events, and the final result stream live to the chat UI over Server-Sent Events
+- SSE events: `extracted`, `plan`, `trace`, `final`, `clarification`, `cost`, `done`
+- The final answer is emitted as a single `final` event (not token-by-token)
 - Frontend displays a live trace panel showing what the agent is doing
 - **Why**: Full transparency; users understand *why* the answer was produced
 

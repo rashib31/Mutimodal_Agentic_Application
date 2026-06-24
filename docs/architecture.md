@@ -97,7 +97,8 @@ flowchart TD
 - **Benefit**: High accuracy, confidence scores, no additional system dependencies
 
 ### 6. SSE Streaming + Trace for Explainability
-- All intermediate steps (plan, tool calls, results) emitted as SSE events
+- All intermediate steps (plan, tool calls, results) emitted as SSE events: `extracted`, `plan`, `trace`, `final`, `clarification`, `cost`, `done`
+- The final answer is emitted as a single `final` event (not token-by-token)
 - Frontend displays live trace panel with step-by-step progress
 - **Benefit**: Full visibility into agent reasoning; users understand *why* the result was produced
 
@@ -131,7 +132,7 @@ flowchart TD
    - Each tool call → `trace` event
    - Tool result → `trace` event
    - Optional clarification → user must respond
-5. Final answer → `token` events (streamed) + `done` event
+5. Final answer → `final` event + `done` event
 6. Browser displays extracted text, trace, and result in real-time
 
 ## Security & Limits

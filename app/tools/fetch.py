@@ -1,11 +1,48 @@
 from __future__ import annotations
+import ipaddress
 import re
+import socket
+from urllib.parse import urlparse
+
 import httpx
 from readability import Document
 from youtube_transcript_api import YouTubeTranscriptApi
 
 from app.tools.registry import registry, tool
 from app.util.urls import find_youtube_ids
+
+
+def _is_safe_public_url(url: str) -> bool:
+    """Return True if the URL is safe to fetch (public, non-internal host).
+
+    Raises nothing — callers check the return value and handle it gracefully.
+    """
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https"):
+        return False
+    hostname = parsed.hostname
+    if not hostname:
+        return False
+    try:
+        results = socket.getaddrinfo(hostname, None)
+    except socket.gaierror:
+        return False
+    for result in results:
+        ip_str = result[4][0]
+        try:
+            ip = ipaddress.ip_address(ip_str)
+        except ValueError:
+            return False
+        if (
+            ip.is_private
+            or ip.is_loopback
+            or ip.is_link_local
+            or ip.is_reserved
+            or ip.is_unspecified
+        ):
+            return False
+    return True
+
 
 _URL_PARAM = {
     "type": "object",
@@ -49,10 +86,16 @@ def fetch_youtube_transcript(ctx, url):
     cost_weight=0.0,
 )
 def fetch_url(ctx, url):
+    if not _is_safe_public_url(url):
+        return {
+            "text": "",
+            "title": "",
+            "error": "Blocked: URL resolves to a non-public or disallowed address.",
+        }
     resp = httpx.get(
         url,
         timeout=20.0,
-        follow_redirects=True,
+        follow_redirects=False,
         headers={"User-Agent": "Mozilla/5.0 (multimodal-agent)"},
     )
     resp.raise_for_status()
