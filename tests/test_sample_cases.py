@@ -1,4 +1,5 @@
 import json
+from unittest.mock import patch
 import fitz
 from app.ingestion.runner import ingest
 from app.agent.executor import run_agent
@@ -88,7 +89,9 @@ def test_case2_pdf_action_items():
         ("notes.pdf", "application/pdf", _pdf("Notes. Action items: ship build; email client."))
     ]
     arts = ingest(files, "What are the action items?", llm, registry, _settings())
-    g_call.tool_calls[0].arguments["artifact_id"] = list(arts)[1]
+    g_call.tool_calls[0].arguments["artifact_id"] = [
+        a.id for a in arts.values() if a.kind == "pdf"
+    ][0]
     out = run_agent(llm, registry, "What are the action items?", arts, _settings())
     assert "Action items" in out["text"]
 
@@ -173,16 +176,21 @@ def test_case4_pdf_youtube_chain():
             {"id": "4", "name": "answer", "arguments": {"text": "1-line + bullets + 5 sentences"}}
         ]
     )
-    llm = FakeLLMClient(
-        responses=[plan, g, y, result(text=SUMMARY_JSON), s, result(text=SUMMARY_JSON), a]
-    )
+    llm = FakeLLMClient(responses=[plan, g, y, s, result(text=SUMMARY_JSON), a])
     files = [("ref.pdf", "application/pdf", _pdf("See https://youtu.be/dQw4w9WgXcQ for the talk."))]
     arts = ingest(files, "Hit the YT URL in this PDF and summarize it", llm, registry, _settings())
-    g.tool_calls[0].arguments["artifact_id"] = list(arts)[1]
-    out = run_agent(llm, registry, "Hit the YT URL in this PDF and summarize it", arts, _settings())
+    g.tool_calls[0].arguments["artifact_id"] = [a.id for a in arts.values() if a.kind == "pdf"][0]
+    with patch(
+        "app.tools.fetch.YouTubeTranscriptApi.get_transcript",
+        return_value=[{"text": "video transcript about solar"}],
+    ):
+        out = run_agent(
+            llm, registry, "Hit the YT URL in this PDF and summarize it", arts, _settings()
+        )
     assert out["type"] == "final"
     tools_used = [e["tool"] for e in out["trace"] if e["type"] == "tool_call"]
     assert "fetch_youtube_transcript" in tools_used
+    assert "1-line" in out["text"]
 
 
 def test_case5_audio_pdf_same_topic():
