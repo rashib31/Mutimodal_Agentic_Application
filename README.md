@@ -7,7 +7,7 @@ A deployed FastAPI application that accepts **multiple input types simultaneousl
 This agent application demonstrates agentic reasoning with real-world robustness:
 
 - **Multimodal ingestion**: Parse PDFs, OCR images, transcribe audio, fetch web pages and YouTube transcripts — all in one request
-- **Intelligent planning**: A GPT-4o planner analyzes your query and input context, then creates a tool sequence before execution
+- **Intelligent planning**: A GPT-4o-mini planner analyzes your query and input context, then creates a tool sequence before execution
 - **Autonomous execution**: ReAct-style tool-calling loop that can adapt when results demand it (e.g., if a YouTube URL is found inside a PDF)
 - **Explainability**: Full trace of every step (plan, tool calls, results) streamed to the UI via SSE
 - **Cost visibility**: Pre-execution token/cost estimates and actual costs after completion
@@ -65,7 +65,7 @@ Browser (chat UI)
 ### Prerequisites
 - Python 3.11+
 - pip
-- OpenAI API key (for GPT-4o and Whisper)
+- OpenAI API key (for GPT-4o-mini and Whisper)
 
 ### Installation
 
@@ -357,18 +357,4 @@ After execution, the trace includes actual tokens used by each tool call. Total 
 - Keep queries focused to reduce planning iterations
 - Reuse conversation state for follow-up questions
 
-## Support
-
-- **API docs**: http://localhost:8000/docs (Swagger UI, if enabled)
-- **Health check**: `GET /healthz`
-- **Main endpoint**: `POST /api/chat`
-
-## License
-
-_(Add your license here, e.g., MIT)_
-
 ---
-
-**Live URL:** _(fill in after Render deploy)_
-
-Example: `https://multimodal-agent-demo.onrender.com`
